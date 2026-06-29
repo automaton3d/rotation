@@ -1,0 +1,50 @@
+# Makefile.nmake — build the integrated sinc+spiral+wavefront CA (MSVC via nmake)
+#
+# Usage:
+#   nmake /f Makefile.nmake              # build integrated.exe (SDL)
+#   nmake /f Makefile.nmake test         # build test_integrated.exe (headless)
+#   nmake /f Makefile.nmake scaling      # build test_scaling.exe (headless)
+#   nmake /f Makefile.nmake cuda         # build test_cuda.exe (headless, GPU)
+#   nmake /f Makefile.nmake rotation     # build ac_rotation.exe (headless)
+#   nmake /f Makefile.nmake clean        # remove artefacts
+
+CC     = cl
+CFLAGS = /Ox /W3
+
+SDL_INC = /I"E:\vcpkg\installed\x64-windows\include"
+SDL_LIB = "E:\vcpkg\installed\x64-windows\lib\SDL3.lib"
+
+# CUDA paths (adjust if your CUDA Toolkit is elsewhere)
+NVCC     = nvcc
+CUDA_LIB = "C:\Program Files\NVIDIA GPU Computing Toolkit\CUDA\v13.2\lib\x64\cudart.lib"
+
+all: integrated.exe
+
+integrated.exe: integrated.c integrated.h
+	$(CC) $(CFLAGS) /Fe:integrated.exe integrated.c $(SDL_INC) $(SDL_LIB)
+
+test: test_integrated.exe
+
+test_integrated.exe: test_integrated.c integrated.c integrated.h
+	$(CC) $(CFLAGS) /DNO_SDL /Fe:test_integrated.exe test_integrated.c integrated.c
+
+scaling: test_scaling.exe
+
+test_scaling.exe: test_scaling.c integrated.c integrated.h
+	$(CC) $(CFLAGS) /DNO_SDL /Fe:test_scaling.exe test_scaling.c integrated.c
+
+cuda: test_cuda.exe
+
+ca_cuda_sinc.obj: ca_cuda_sinc.cu integrated.h ca_cuda_sinc.h
+	$(NVCC) -c ca_cuda_sinc.cu -o ca_cuda_sinc.obj -DNO_SDL -DUSE_CUDA
+
+test_cuda.exe: test_scaling_cuda.c integrated.c integrated.h ca_cuda_sinc.obj
+	$(CC) $(CFLAGS) /DNO_SDL /DUSE_CUDA /Fe:test_cuda.exe test_scaling_cuda.c integrated.c ca_cuda_sinc.obj $(CUDA_LIB)
+
+rotation: ac_rotation.exe
+
+ac_rotation.exe: ac_rotation.c
+	$(CC) $(CFLAGS) /Fe:ac_rotation.exe ac_rotation.c
+
+clean:
+	-del /q *.obj *.exe 2>nul
