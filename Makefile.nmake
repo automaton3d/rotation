@@ -46,5 +46,10 @@ rotation: ac_rotation.exe
 ac_rotation.exe: ac_rotation.c
 	$(CC) $(CFLAGS) /Fe:ac_rotation.exe ac_rotation.c
 
+pure_rotation: pure_ca_rotation.exe
+
+pure_ca_rotation.exe: pure_ca_rotation.c
+	$(CC) $(CFLAGS) /Fe:pure_ca_rotation.exe pure_ca_rotation.c
+
 clean:
 	-del /q *.obj *.exe 2>nul
