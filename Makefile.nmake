@@ -6,6 +6,9 @@
 #   nmake /f Makefile.nmake scaling      # build test_scaling.exe (headless)
 #   nmake /f Makefile.nmake cuda         # build test_cuda.exe (headless, GPU)
 #   nmake /f Makefile.nmake rotation     # build ac_rotation.exe (headless)
+#   nmake /f Makefile.nmake telescopic   # build telescopic_rotation_3d.exe (SDL)
+#   nmake /f Makefile.nmake teltest      # build telescopic 3D headless test
+#   nmake /f Makefile.nmake tel2d        # build telescopic 2D prototype (headless)
 #   nmake /f Makefile.nmake clean        # remove artefacts
 
 CC     = cl
@@ -50,6 +53,21 @@ pure_rotation: pure_ca_rotation.exe
 
 pure_ca_rotation.exe: pure_ca_rotation.c
 	$(CC) $(CFLAGS) /Fe:pure_ca_rotation.exe pure_ca_rotation.c
+
+telescopic: telescopic_rotation_3d.exe
+
+telescopic_rotation_3d.exe: telescopic_rotation_3d.c
+	$(CC) $(CFLAGS) /Fe:telescopic_rotation_3d.exe telescopic_rotation_3d.c $(SDL_INC) $(SDL_LIB) /link /SUBSYSTEM:CONSOLE
+
+teltest: telescopic_rotation_3d_test.exe
+
+telescopic_rotation_3d_test.exe: telescopic_rotation_3d.c
+	$(CC) $(CFLAGS) /DNO_SDL /Fe:telescopic_rotation_3d_test.exe telescopic_rotation_3d.c
+
+tel2d: telescopic_rotation.exe
+
+telescopic_rotation.exe: telescopic_rotation.c
+	$(CC) $(CFLAGS) /Fe:telescopic_rotation.exe telescopic_rotation.c
 
 clean:
 	-del /q *.obj *.exe 2>nul
