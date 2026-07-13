@@ -6,6 +6,15 @@
 #   nmake /f Makefile.nmake scaling      # build test_scaling.exe (headless)
 #   nmake /f Makefile.nmake cuda         # build test_cuda.exe (headless, GPU)
 #   nmake /f Makefile.nmake rotation     # build ac_rotation.exe (headless)
+#   nmake /f Makefile.nmake telescopic   # build telescopic_rotation_3d.exe (SDL)
+#   nmake /f Makefile.nmake teltest      # build telescopic 3D headless test
+#   nmake /f Makefile.nmake tel2d        # build telescopic 2D prototype (headless)
+#   nmake /f Makefile.nmake microtick    # build microtick_rotation_3d.exe (SDL)
+#   nmake /f Makefile.nmake mttest       # build microtick 3D headless exact-return test
+#   nmake /f Makefile.nmake mtfid        # build microtick vs direct equivalence test
+#   nmake /f Makefile.nmake cellular     # build fully cell-clocked SDL prototype
+#   nmake /f Makefile.nmake celltest     # build fully cell-clocked headless test
+#   nmake /f Makefile.nmake cellfid      # build cell-clock/direct equivalence test
 #   nmake /f Makefile.nmake clean        # remove artefacts
 
 CC     = cl
@@ -50,6 +59,51 @@ pure_rotation: pure_ca_rotation.exe
 
 pure_ca_rotation.exe: pure_ca_rotation.c
 	$(CC) $(CFLAGS) /Fe:pure_ca_rotation.exe pure_ca_rotation.c
+
+telescopic: telescopic_rotation_3d.exe
+
+telescopic_rotation_3d.exe: telescopic_rotation_3d.c
+	$(CC) $(CFLAGS) /Fe:telescopic_rotation_3d.exe telescopic_rotation_3d.c $(SDL_INC) $(SDL_LIB) /link /SUBSYSTEM:CONSOLE
+
+teltest: telescopic_rotation_3d_test.exe
+
+telescopic_rotation_3d_test.exe: telescopic_rotation_3d.c
+	$(CC) $(CFLAGS) /DNO_SDL /Fe:telescopic_rotation_3d_test.exe telescopic_rotation_3d.c
+
+tel2d: telescopic_rotation.exe
+
+telescopic_rotation.exe: telescopic_rotation.c
+	$(CC) $(CFLAGS) /Fe:telescopic_rotation.exe telescopic_rotation.c
+
+microtick: microtick_rotation_3d.exe
+
+microtick_rotation_3d.exe: microtick_rotation_3d.c
+	$(CC) $(CFLAGS) /Fe:microtick_rotation_3d.exe microtick_rotation_3d.c $(SDL_INC) $(SDL_LIB) /link /SUBSYSTEM:CONSOLE
+
+mttest: microtick_rotation_3d_test.exe
+
+microtick_rotation_3d_test.exe: microtick_rotation_3d.c
+	$(CC) $(CFLAGS) /DNO_SDL /Fe:microtick_rotation_3d_test.exe microtick_rotation_3d.c
+
+mtfid: microtick_rotation_3d_fid.exe
+
+microtick_rotation_3d_fid.exe: microtick_rotation_3d.c
+	$(CC) $(CFLAGS) /DNO_SDL /DTEST_MICROTICK /Fe:microtick_rotation_3d_fid.exe microtick_rotation_3d.c
+
+cellular: cellular_rotation_3d.exe
+
+cellular_rotation_3d.exe: cellular_rotation_3d.c
+	$(CC) $(CFLAGS) /Fe:cellular_rotation_3d.exe cellular_rotation_3d.c $(SDL_INC) $(SDL_LIB) /link /SUBSYSTEM:CONSOLE
+
+celltest: cellular_rotation_3d_test.exe
+
+cellular_rotation_3d_test.exe: cellular_rotation_3d.c
+	$(CC) $(CFLAGS) /DNO_SDL /Fe:cellular_rotation_3d_test.exe cellular_rotation_3d.c
+
+cellfid: cellular_rotation_3d_fid.exe
+
+cellular_rotation_3d_fid.exe: cellular_rotation_3d.c
+	$(CC) $(CFLAGS) /DNO_SDL /DTEST_CELLULAR /Fe:cellular_rotation_3d_fid.exe cellular_rotation_3d.c
 
 clean:
 	-del /q *.obj *.exe 2>nul
