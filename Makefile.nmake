@@ -12,6 +12,9 @@
 #   nmake /f Makefile.nmake microtick    # build microtick_rotation_3d.exe (SDL)
 #   nmake /f Makefile.nmake mttest       # build microtick 3D headless exact-return test
 #   nmake /f Makefile.nmake mtfid        # build microtick vs direct equivalence test
+#   nmake /f Makefile.nmake cellular     # build fully cell-clocked SDL prototype
+#   nmake /f Makefile.nmake celltest     # build fully cell-clocked headless test
+#   nmake /f Makefile.nmake cellfid      # build cell-clock/direct equivalence test
 #   nmake /f Makefile.nmake clean        # remove artefacts
 
 CC     = cl
@@ -86,6 +89,21 @@ mtfid: microtick_rotation_3d_fid.exe
 
 microtick_rotation_3d_fid.exe: microtick_rotation_3d.c
 	$(CC) $(CFLAGS) /DNO_SDL /DTEST_MICROTICK /Fe:microtick_rotation_3d_fid.exe microtick_rotation_3d.c
+
+cellular: cellular_rotation_3d.exe
+
+cellular_rotation_3d.exe: cellular_rotation_3d.c
+	$(CC) $(CFLAGS) /Fe:cellular_rotation_3d.exe cellular_rotation_3d.c $(SDL_INC) $(SDL_LIB) /link /SUBSYSTEM:CONSOLE
+
+celltest: cellular_rotation_3d_test.exe
+
+cellular_rotation_3d_test.exe: cellular_rotation_3d.c
+	$(CC) $(CFLAGS) /DNO_SDL /Fe:cellular_rotation_3d_test.exe cellular_rotation_3d.c
+
+cellfid: cellular_rotation_3d_fid.exe
+
+cellular_rotation_3d_fid.exe: cellular_rotation_3d.c
+	$(CC) $(CFLAGS) /DNO_SDL /DTEST_CELLULAR /Fe:cellular_rotation_3d_fid.exe cellular_rotation_3d.c
 
 clean:
 	-del /q *.obj *.exe 2>nul
