@@ -1,4 +1,4 @@
-# Makefile.nmake — build the integrated sinc+spiral+wavefront CA (MSVC via nmake)
+# Makefile.nmake -- build the integrated sinc+spiral+wavefront CA (MSVC via nmake)
 #
 # Usage:
 #   nmake /f Makefile.nmake              # build integrated.exe (SDL)
@@ -6,6 +6,8 @@
 #   nmake /f Makefile.nmake scaling      # build test_scaling.exe (headless)
 #   nmake /f Makefile.nmake cuda         # build test_cuda.exe (headless, GPU)
 #   nmake /f Makefile.nmake rotation     # build ac_rotation.exe (headless)
+#   nmake /f Makefile.nmake continuous   # build continuous_rotation.exe (SDL)
+#   nmake /f Makefile.nmake conttest     # build continuous_rotation.exe (headless)
 #   nmake /f Makefile.nmake clean        # remove artefacts
 
 CC     = cl
@@ -50,6 +52,16 @@ pure_rotation: pure_ca_rotation.exe
 
 pure_ca_rotation.exe: pure_ca_rotation.c
 	$(CC) $(CFLAGS) /Fe:pure_ca_rotation.exe pure_ca_rotation.c
+
+continuous: continuous_rotation.exe
+
+continuous_rotation.exe: continuous_rotation.c
+	$(CC) $(CFLAGS) /Fe:continuous_rotation.exe continuous_rotation.c $(SDL_INC) $(SDL_LIB) /link /SUBSYSTEM:CONSOLE
+
+conttest: continuous_rotation_test.exe
+
+continuous_rotation_test.exe: continuous_rotation.c
+	$(CC) $(CFLAGS) /DNO_SDL /Fe:continuous_rotation_test.exe continuous_rotation.c
 
 clean:
 	-del /q *.obj *.exe 2>nul

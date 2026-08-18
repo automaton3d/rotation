@@ -1,16 +1,21 @@
-# Makefile — build the pure CA 3D rotation (MSVC via nmake)
+# Makefile.cuda - Versão simples e funcional
 
-CC     = cl
-CFLAGS = /Ox /W3 /MD /nologo
+NVCC = nvcc
+NVCC_FLAGS = -O2 -arch=sm_70
 
-# Caminhos apontando para a pasta correta do SDL3 no seu vcpkg
-SDL_INC = /I"E:\vcpkg\installed\x64-windows\include"
-SDL_LIB = "E:\vcpkg\installed\x64-windows\lib\SDL3.lib" shell32.lib
+SDL_INC = 
+SDL_LIB = 
 
-all: deep_rot.exe
+TARGET = continuous_rotation_cuda
 
-deep_rot.exe: deep_rot.c
-	$(CC) $(CFLAGS) $(SDL_INC) deep_rot.c $(SDL_LIB) /Fe:deep_rot.exe /link /SUBSYSTEM:CONSOLE
+all: $(TARGET)
+
+$(TARGET): continuous_rotation_cuda.cu
+	$(NVCC) $(NVCC_FLAGS) $(if $(SDL_INC),-I$(SDL_INC)) continuous_rotation_cuda.cu \
+		-o $@ $(if $(SDL_LIB),-L$(SDL_LIB)) -lSDL3 -lcudart -lm
+
+headless:
+	$(NVCC) $(NVCC_FLAGS) -DNO_SDL continuous_rotation_cuda.cu -o continuous_rotation_headless -lcudart -lm
 
 clean:
-	-del /q *.obj *.exe 2>nul
+	rm -f *.o $(TARGET) continuous_rotation_headless *.exe 2>/dev/null || true
